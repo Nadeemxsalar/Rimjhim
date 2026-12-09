@@ -148,21 +148,21 @@ function Clouds({ cover, dark, wind }) {
 }
 
 // Sky colour smooth badalta hai, kohra, bijli, camera ka halka hilna
-function Rig({ env }) {
+function Rig({ env, win }) {
   const { scene, camera, pointer } = useThree()
-  const bg = useMemo(() => new THREE.Color(env.sky), [])
+  const fogc = useMemo(() => new THREE.Color(env.hor), [])
   const target = useMemo(() => new THREE.Color(), [])
   const amb = useRef()
   const flash = useRef(0)
 
   useFrame((_, dt) => {
     dt = Math.min(dt, 0.05)
-    target.set(env.sky)
-    bg.lerp(target, Math.min(dt * 2, 1))
-    scene.background = bg
-    if (scene.fog) scene.fog.color.copy(bg)
+    target.set(env.hor)
+    fogc.lerp(target, Math.min(dt * 2, 1))
+    if (scene.fog) scene.fog.color.copy(fogc)
     camera.position.x += (pointer.x * 1.4 - camera.position.x) * 0.04
-    camera.position.y += (2.3 + pointer.y * 0.4 - camera.position.y) * 0.04
+    camera.position.y += ((win ? 1.7 : 2.3) + pointer.y * 0.4 - camera.position.y) * 0.04
+    camera.position.z += ((win ? 4.8 : 7) - camera.position.z) * 0.04
     camera.lookAt(0, 1.2, 0)
     if (env.thunder && Math.random() < dt * 0.2) flash.current = 1
     flash.current *= 0.88
@@ -171,7 +171,7 @@ function Rig({ env }) {
 
   return (
     <>
-      <fog attach="fog" args={[env.sky, 8, env.fog ? 14 : 30]} />
+      <fog attach="fog" args={[env.hor, 8, env.fog ? 14 : env.smog ? 18 : 30]} />
       <ambientLight ref={amb} />
       <directionalLight position={[-4, 6, -3]} intensity={env.sun} />
     </>
@@ -238,15 +238,15 @@ function FpsGuard({ onSlow }) {
   return null
 }
 
-export default function Scene({ env, low, onSlow }) {
+export default function Scene({ env, low, win, onSlow }) {
   const count = low ? 500 : 1600
   return (
     <Canvas
       dpr={[1, low ? 1 : 1.75]}
-      gl={{ antialias: !low, powerPreference: 'high-performance' }}
+      gl={{ alpha: true, antialias: !low, powerPreference: 'high-performance' }}
       camera={{ position: [0, 2.3, 7], fov: 50 }}
     >
-      <Rig env={env} />
+      <Rig env={env} win={win} />
       {!low && <FpsGuard onSlow={onSlow} />}
       <mesh rotation-x={-Math.PI / 2}>
         <circleGeometry args={[9, 32]} />
