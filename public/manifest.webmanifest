@@ -1,0 +1,14 @@
+{
+  "name": "Rimjhim · 3D Weather",
+  "short_name": "Rimjhim",
+  "description": "Live weather as a 3D scene you can see, hear and scroll through.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1530",
+  "theme_color": "#0b1530",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
